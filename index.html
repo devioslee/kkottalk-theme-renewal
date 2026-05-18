@@ -137,6 +137,15 @@
     }
     .pm-field select:focus, .pm-field input:focus { border-color: #e94560; }
     .pm-field select { cursor: pointer; }
+    .pm-actions {
+      display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 14px;
+    }
+    .btn-save {
+      padding: 8px 16px; border-radius: 8px; border: none; background: #1a1a2e; color: #fff;
+      font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-save:hover { background: #e94560; }
+    .btn-save.saved { background: #198754; }
 
     .status-badge {
       display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 700;
@@ -963,6 +972,19 @@
       updateDashboard();
     }
 
+    function saveItem(id) {
+      const data = loadData();
+      if (!data[id]) data[id] = {};
+      document.querySelectorAll('[data-id="' + id + '"][data-pm]').forEach(el => {
+        data[id][el.dataset.pm] = el.value;
+      });
+      if (saveData(data)) {
+        updateUI(id);
+        updateDashboard();
+        markSaveButton(id);
+      }
+    }
+
     function saveFieldSilent(el) {
       const id = el.dataset.id;
       const field = el.dataset.pm;
@@ -972,6 +994,32 @@
       saveData(data, { silent: true });
       updateUI(id);
       updateDashboard();
+    }
+
+    function markSaveButton(id) {
+      const btn = document.querySelector('[data-save-item="' + id + '"]');
+      if (!btn) return;
+      btn.textContent = '저장완료';
+      btn.classList.add('saved');
+      setTimeout(() => {
+        btn.textContent = '저장';
+        btn.classList.remove('saved');
+      }, 1200);
+    }
+
+    function bindItemSaveButtons() {
+      document.querySelectorAll('.pm-section').forEach(section => {
+        if (section.dataset.saveReady === '1') return;
+        const firstField = section.querySelector('[data-id][data-pm]');
+        if (!firstField) return;
+        const id = firstField.dataset.id;
+        const actions = document.createElement('div');
+        actions.className = 'pm-actions';
+        actions.innerHTML = '<button type="button" class="btn-save" data-save-item="' + id + '">저장</button>';
+        actions.querySelector('button').addEventListener('click', () => saveItem(id));
+        section.appendChild(actions);
+        section.dataset.saveReady = '1';
+      });
     }
 
     function saveAllFields(options) {
@@ -1192,6 +1240,7 @@
     // ===== 초기 실행 =====
     renderTeam();
     restoreAll();
+    bindItemSaveButtons();
     bindAutoSave();
   </script>
 </body>
