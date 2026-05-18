@@ -259,6 +259,13 @@
       border: 1px solid #ddd; background: #fff; cursor: pointer; color: #999; transition: all 0.2s;
     }
     .btn-reset:hover { border-color: #dc3545; color: #dc3545; }
+    .save-toast {
+      position: fixed; right: 24px; bottom: 24px; z-index: 10000;
+      padding: 10px 14px; border-radius: 10px; background: #1a1a2e; color: #fff;
+      font-size: 12px; font-weight: 700; box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+      opacity: 0; transform: translateY(8px); pointer-events: none; transition: all 0.2s ease;
+    }
+    .save-toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
@@ -855,6 +862,7 @@
     const ALL_IDS = ['d1','d2','d3','d4','d5','d6','d7','d8','d9','f1','f2','f3','f4'];
     const STATUS_LABELS = { wait: '대기', progress: '진행중', review: '검수', done: '완료' };
     const PRIORITY_LABELS = { high: '높음', mid: '중간', low: '낮음' };
+    let saveToastTimer = null;
 
     // ===== 데이터 로드/저장 =====
     function loadData() {
@@ -864,8 +872,29 @@
       } catch(e) { return {}; }
     }
 
-    function saveData(data) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    function showSaveToast(message) {
+      let toast = document.getElementById('save-toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'save-toast';
+        toast.className = 'save-toast';
+        document.body.appendChild(toast);
+      }
+      toast.textContent = message || '저장됨';
+      toast.classList.add('show');
+      clearTimeout(saveToastTimer);
+      saveToastTimer = setTimeout(() => toast.classList.remove('show'), 1200);
+    }
+
+    function saveData(data, options) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        if (!options || !options.silent) showSaveToast('저장됨');
+        return true;
+      } catch(e) {
+        alert('브라우저 저장소에 저장하지 못했습니다. 저장 공간 또는 브라우저 설정을 확인해주세요.');
+        return false;
+      }
     }
 
     function loadTeam() {
@@ -875,8 +904,13 @@
       } catch(e) { return []; }
     }
 
-    function saveTeam(members) {
-      localStorage.setItem(TEAM_KEY, JSON.stringify(members));
+    function saveTeam(members, options) {
+      try {
+        localStorage.setItem(TEAM_KEY, JSON.stringify(members));
+        if (!options || !options.silent) showSaveToast('저장됨');
+      } catch(e) {
+        alert('팀원 정보를 저장하지 못했습니다. 저장 공간 또는 브라우저 설정을 확인해주세요.');
+      }
     }
 
     // ===== 팀원 관리 =====
@@ -927,6 +961,38 @@
       saveData(data);
       updateUI(id);
       updateDashboard();
+    }
+
+    function saveFieldSilent(el) {
+      const id = el.dataset.id;
+      const field = el.dataset.pm;
+      const data = loadData();
+      if (!data[id]) data[id] = {};
+      data[id][field] = el.value;
+      saveData(data, { silent: true });
+      updateUI(id);
+      updateDashboard();
+    }
+
+    function saveAllFields(options) {
+      const data = loadData();
+      document.querySelectorAll('[data-pm][data-id]').forEach(el => {
+        const id = el.dataset.id;
+        const field = el.dataset.pm;
+        if (!data[id]) data[id] = {};
+        data[id][field] = el.value;
+      });
+      saveData(data, options);
+      ALL_IDS.forEach(id => updateUI(id));
+      updateDashboard();
+    }
+
+    function bindAutoSave() {
+      document.querySelectorAll('[data-pm][data-id]').forEach(el => {
+        el.addEventListener('input', () => saveFieldSilent(el));
+        el.addEventListener('change', () => saveAllFields({ silent: true }));
+      });
+      window.addEventListener('beforeunload', () => saveAllFields({ silent: true }));
     }
 
     // ===== UI 업데이트 =====
@@ -1126,6 +1192,7 @@
     // ===== 초기 실행 =====
     renderTeam();
     restoreAll();
+    bindAutoSave();
   </script>
 </body>
 </html>
