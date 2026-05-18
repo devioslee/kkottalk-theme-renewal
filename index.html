@@ -922,15 +922,31 @@
       }
     }
 
+    function bindSecondAssigneeFields() {
+      document.querySelectorAll('select[data-pm="assignee"]').forEach(primary => {
+        const id = primary.dataset.id;
+        const primaryField = primary.closest('.pm-field');
+        const primaryLabel = primaryField && primaryField.querySelector('label');
+        if (primaryLabel) primaryLabel.textContent = '담당자 1';
+        if (document.querySelector('select[data-id="' + id + '"][data-pm="assignee2"]')) return;
+
+        const field = document.createElement('div');
+        field.className = 'pm-field pm-field-assignee-secondary';
+        field.innerHTML = '<label>담당자 2</label><select data-pm="assignee2" data-id="' + id + '" onchange="saveField(this)"><option value="">미배정</option></select>';
+        if (primaryField) primaryField.insertAdjacentElement('afterend', field);
+      });
+    }
+
     // ===== 팀원 관리 =====
     function renderTeam() {
+      bindSecondAssigneeFields();
       const members = loadTeam();
       const list = document.getElementById('team-list');
       list.innerHTML = members.map((m, i) =>
         '<span class="team-chip">' + m + '<button class="remove-member" onclick="removeMember(' + i + ')">&times;</button></span>'
       ).join('');
       // 모든 담당자 select 업데이트
-      document.querySelectorAll('select[data-pm="assignee"]').forEach(sel => {
+      document.querySelectorAll('select[data-pm="assignee"], select[data-pm="assignee2"]').forEach(sel => {
         const current = sel.value;
         sel.innerHTML = '<option value="">미배정</option>' +
           members.map(m => '<option value="' + m + '">' + m + '</option>').join('');
