@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>꽃톡솔루션 테마 리뉴얼 요청사항</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #f5f5f5; color: #333; }
+
+    .sidebar {
+      position: fixed; top: 0; left: 0; width: 280px; height: 100vh;
+      background: #1a1a2e; color: #fff; padding: 30px 20px; overflow-y: auto; z-index: 100;
+    }
+    .sidebar h1 { font-size: 18px; margin-bottom: 8px; color: #e94560; }
+    .sidebar .subtitle { font-size: 12px; color: #888; margin-bottom: 30px; }
+    .sidebar nav a {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; margin-bottom: 4px; color: #ccc;
+      text-decoration: none; border-radius: 8px; font-size: 13px; transition: all 0.2s;
+    }
+    .sidebar nav a:hover, .sidebar nav a.active { background: #16213e; color: #e94560; }
+    .sidebar nav .section-label {
+      font-size: 11px; text-transform: uppercase; color: #e94560; letter-spacing: 1px;
+      margin: 20px 0 8px 14px; font-weight: 700;
+    }
+    .nav-status {
+      font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 600; flex-shrink: 0; margin-left: 6px;
+    }
+    .nav-status.s-wait { background: #6c757d; color: #fff; }
+    .nav-status.s-progress { background: #0d6efd; color: #fff; }
+    .nav-status.s-review { background: #fd7e14; color: #fff; }
+    .nav-status.s-done { background: #198754; color: #fff; }
+
+    .main { margin-left: 280px; padding: 40px 50px; max-width: 1200px; }
+
+    /* 대시보드 */
+    .dashboard {
+      background: #fff; border-radius: 16px; padding: 30px; margin-bottom: 30px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.08); border: 1px solid #eee;
+    }
+    .dashboard-title { font-size: 16px; font-weight: 700; color: #1a1a2e; margin-bottom: 20px; }
+    .dash-row { display: flex; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    .dash-stat {
+      flex: 1; min-width: 120px; background: #f8f9fa; border-radius: 12px; padding: 16px 20px;
+      text-align: center; border: 1px solid #eee;
+    }
+    .dash-stat-num { font-size: 28px; font-weight: 800; }
+    .dash-stat-label { font-size: 12px; color: #888; margin-top: 4px; }
+    .dash-stat.total .dash-stat-num { color: #1a1a2e; }
+    .dash-stat.wait .dash-stat-num { color: #6c757d; }
+    .dash-stat.progress .dash-stat-num { color: #0d6efd; }
+    .dash-stat.review .dash-stat-num { color: #fd7e14; }
+    .dash-stat.done .dash-stat-num { color: #198754; }
+
+    .progress-bar-wrap {
+      background: #e9ecef; border-radius: 10px; height: 14px; overflow: hidden; margin-bottom: 8px;
+    }
+    .progress-bar-fill {
+      height: 100%; background: linear-gradient(90deg, #198754, #20c997); border-radius: 10px;
+      transition: width 0.4s ease;
+    }
+    .progress-text { font-size: 13px; color: #666; text-align: right; }
+
+    /* 필터 */
+    .filter-row {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .filter-btn {
+      padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+      border: 1px solid #ddd; background: #fff; cursor: pointer; transition: all 0.2s;
+    }
+    .filter-btn:hover { border-color: #e94560; color: #e94560; }
+    .filter-btn.active { background: #e94560; color: #fff; border-color: #e94560; }
+
+    .page-header {
+      background: linear-gradient(135deg, #e94560, #0f3460); color: #fff;
+      padding: 40px; border-radius: 16px; margin-bottom: 30px;
+    }
+    .page-header h1 { font-size: 28px; margin-bottom: 8px; }
+    .page-header p { font-size: 14px; opacity: 0.8; }
+    .badge-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .badge {
+      padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+      background: rgba(255,255,255,0.2); backdrop-filter: blur(4px);
+    }
+
+    .section-title {
+      font-size: 22px; font-weight: 800; margin: 40px 0 20px; padding-bottom: 10px;
+      border-bottom: 3px solid #e94560; color: #1a1a2e;
+    }
+
+    .card {
+      background: #fff; border-radius: 14px; padding: 30px; margin-bottom: 30px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06); border: 1px solid #eee;
+      transition: border-color 0.2s;
+    }
+    .card.status-progress { border-left: 4px solid #0d6efd; }
+    .card.status-review { border-left: 4px solid #fd7e14; }
+    .card.status-done { border-left: 4px solid #198754; opacity: 0.85; }
+    .card.hidden-card { display: none; }
+
+    .card-top {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px;
+    }
+    .card-header { display: flex; align-items: center; gap: 12px; }
+    .card-number {
+      width: 36px; height: 36px; background: #e94560; color: #fff;
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; flex-shrink: 0;
+    }
+    .card-title { font-size: 18px; font-weight: 700; color: #1a1a2e; }
+    .card-desc { color: #666; font-size: 14px; line-height: 1.6; margin-bottom: 16px; }
+
+    .card-top-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .btn-preview {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px;
+      background: #0f3460; color: #fff; border: none; border-radius: 8px;
+      font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      transition: background 0.2s; flex-shrink: 0;
+    }
+    .btn-preview:hover { background: #e94560; }
+
+    /* 프로젝트 관리 영역 */
+    .pm-section {
+      background: #f8f9fb; border-radius: 10px; padding: 20px; margin-top: 16px;
+      border: 1px solid #e8eaef;
+    }
+    .pm-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pm-row:last-child { margin-bottom: 0; }
+    .pm-field { display: flex; flex-direction: column; gap: 4px; min-width: 140px; }
+    .pm-field label { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+    .pm-field select, .pm-field input[type="date"], .pm-field input[type="text"] {
+      padding: 7px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;
+      font-family: inherit; background: #fff; color: #333; outline: none; transition: border 0.2s;
+    }
+    .pm-field select:focus, .pm-field input:focus { border-color: #e94560; }
+    .pm-field select { cursor: pointer; }
+
+    .status-badge {
+      display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 700;
+    }
+    .status-badge.s-wait { background: #e9ecef; color: #6c757d; }
+    .status-badge.s-progress { background: #cfe2ff; color: #0d6efd; }
+    .status-badge.s-review { background: #fff3cd; color: #cc6b00; }
+    .status-badge.s-done { background: #d1e7dd; color: #198754; }
+
+    .priority-badge {
+      display: inline-block; padding: 3px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;
+    }
+    .priority-badge.p-high { background: #f8d7da; color: #dc3545; }
+    .priority-badge.p-mid { background: #fff3cd; color: #cc6b00; }
+    .priority-badge.p-low { background: #d1e7dd; color: #198754; }
+
+    .dday { font-size: 12px; font-weight: 700; margin-top: 4px; }
+    .dday.overdue { color: #dc3545; }
+    .dday.soon { color: #fd7e14; }
+    .dday.ok { color: #198754; }
+    .dday.done-label { color: #6c757d; }
+
+    .pm-memo { width: 100%; flex: 1; min-width: 100%; }
+    .pm-memo textarea {
+      width: 100%; min-height: 60px; padding: 10px; border: 1px solid #ddd; border-radius: 6px;
+      font-size: 13px; font-family: inherit; resize: vertical; outline: none; transition: border 0.2s;
+      line-height: 1.5;
+    }
+    .pm-memo textarea:focus { border-color: #e94560; }
+
+    .example {
+      background: #f9f9fb; border-radius: 10px; padding: 16px 20px; margin-bottom: 10px; border: 1px solid #eef;
+    }
+    .example-label { font-size: 13px; font-weight: 700; color: #0f3460; margin-bottom: 4px; }
+    .example-note { font-size: 12px; color: #888; margin-bottom: 6px; }
+    .example a { font-size: 13px; color: #e94560; word-break: break-all; }
+
+    .func-card {
+      background: #fff; border-radius: 14px; padding: 24px 30px; margin-bottom: 14px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06); border-left: 4px solid #0f3460;
+      transition: border-color 0.2s;
+    }
+    .func-card.status-progress { border-left-color: #0d6efd; }
+    .func-card.status-review { border-left-color: #fd7e14; }
+    .func-card.status-done { border-left-color: #198754; opacity: 0.85; }
+    .func-card.hidden-card { display: none; }
+
+    .func-top {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    }
+    .func-header { display: flex; align-items: center; gap: 14px; }
+    .func-number {
+      width: 30px; height: 30px; background: #0f3460; color: #fff;
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; flex-shrink: 0;
+    }
+    .func-content h3 { font-size: 16px; color: #1a1a2e; }
+    .func-content p { color: #666; font-size: 14px; margin-top: 4px; }
+
+    /* 팀원 관리 */
+    .team-section {
+      background: #fff; border-radius: 14px; padding: 20px 24px; margin-bottom: 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06); border: 1px solid #eee;
+    }
+    .team-title { font-size: 14px; font-weight: 700; color: #1a1a2e; margin-bottom: 12px; }
+    .team-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .team-input-row input {
+      flex: 1; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; font-family: inherit; outline: none;
+    }
+    .team-input-row input:focus { border-color: #e94560; }
+    .team-input-row button {
+      padding: 8px 16px; background: #e94560; color: #fff; border: none; border-radius: 8px;
+      font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .team-list { display: flex; gap: 8px; flex-wrap: wrap; }
+    .team-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
+      background: #f0f0f5; border-radius: 16px; font-size: 12px; font-weight: 600;
+    }
+    .team-chip .remove-member {
+      background: none; border: none; color: #999; cursor: pointer; font-size: 14px; padding: 0 2px; line-height: 1;
+    }
+    .team-chip .remove-member:hover { color: #e94560; }
+
+    /* Lightbox - 팝업 스타일 */
+    .lightbox {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.3); z-index: 9999;
+      justify-content: center; align-items: flex-start; padding-top: 40px;
+    }
+    .lightbox.active { display: flex; }
+    .lightbox-panel {
+      width: 48%; max-height: 90vh; background: #fff; border-radius: 14px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.25); display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .lightbox-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 20px; border-bottom: 1px solid #eee; flex-shrink: 0;
+    }
+    .lightbox-pages { color: #666; font-size: 13px; font-weight: 600; }
+    .lightbox-topbar-btns { display: flex; align-items: center; gap: 8px; }
+    .lightbox-nav {
+      color: #333; font-size: 20px; cursor: pointer; background: #f0f0f0; border: none;
+      border-radius: 6px; width: 34px; height: 34px; display: flex; align-items: center;
+      justify-content: center; transition: background 0.2s;
+    }
+    .lightbox-nav:hover { background: #e0e0e0; }
+    .lightbox-close {
+      color: #999; font-size: 22px; cursor: pointer; background: none; border: none;
+      margin-left: 8px; transition: color 0.2s;
+    }
+    .lightbox-close:hover { color: #e94560; }
+    .lightbox-img-wrap { overflow-y: auto; flex: 1; padding: 16px; }
+    .lightbox-img-wrap img { width: 100%; display: block; border-radius: 6px; }
+
+    /* 리셋 버튼 */
+    .btn-reset {
+      padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      border: 1px solid #ddd; background: #fff; cursor: pointer; color: #999; transition: all 0.2s;
+    }
+    .btn-reset:hover { border-color: #dc3545; color: #dc3545; }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar">
+    <h1>꽃톡솔루션</h1>
+    <div class="subtitle">테마 리뉴얼 요청사항 정리</div>
+    <nav id="sidebar-nav">
+      <div class="section-label">디자인 (9)</div>
+      <a href="#d1"><span>1. 옵션 상품</span><span class="nav-status" data-nav="d1"></span></a>
+      <a href="#d2"><span>2. 과일 선물세트</span><span class="nav-status" data-nav="d2"></span></a>
+      <a href="#d3"><span>3. 이벤트 페이지</span><span class="nav-status" data-nav="d3"></span></a>
+      <a href="#d4"><span>4. 배송 뱃지</span><span class="nav-status" data-nav="d4"></span></a>
+      <a href="#d5"><span>5. 띠 배너</span><span class="nav-status" data-nav="d5"></span></a>
+      <a href="#d6"><span>6. 움직이는 아이콘</span><span class="nav-status" data-nav="d6"></span></a>
+      <a href="#d7"><span>7. 팝업창</span><span class="nav-status" data-nav="d7"></span></a>
+      <a href="#d8"><span>8. 주문창 UI</span><span class="nav-status" data-nav="d8"></span></a>
+      <a href="#d9"><span>9. 동영상 배너</span><span class="nav-status" data-nav="d9"></span></a>
+      <div class="section-label">기능 (4)</div>
+      <a href="#f1"><span>1. 꽃 화분 메뉴</span><span class="nav-status" data-nav="f1"></span></a>
+      <a href="#f2"><span>2. 리뷰 포인트</span><span class="nav-status" data-nav="f2"></span></a>
+      <a href="#f3"><span>3. 할인코드</span><span class="nav-status" data-nav="f3"></span></a>
+      <a href="#f4"><span>4. 전체 업데이트</span><span class="nav-status" data-nav="f4"></span></a>
+    </nav>
+  </div>
+
+  <div class="main">
+    <div class="page-header">
+      <h1>꽃톡솔루션 테마 리뉴얼 요청사항</h1>
+      <p>개발 참고용 정리 문서 · 프로젝트 관리</p>
+      <div class="badge-row">
+        <span class="badge">디자인 9건</span>
+        <span class="badge">기능 4건</span>
+        <span class="badge">총 13건</span>
+      </div>
+    </div>
+
+    <!-- 대시보드 -->
+    <div class="dashboard" id="dashboard">
+      <div class="dashboard-title">📊 프로젝트 현황</div>
+      <div class="dash-row">
+        <div class="dash-stat total"><div class="dash-stat-num" id="stat-total">13</div><div class="dash-stat-label">전체</div></div>
+        <div class="dash-stat wait"><div class="dash-stat-num" id="stat-wait">13</div><div class="dash-stat-label">대기</div></div>
+        <div class="dash-stat progress"><div class="dash-stat-num" id="stat-progress">0</div><div class="dash-stat-label">진행중</div></div>
+        <div class="dash-stat review"><div class="dash-stat-num" id="stat-review">0</div><div class="dash-stat-label">검수</div></div>
+        <div class="dash-stat done"><div class="dash-stat-num" id="stat-done">0</div><div class="dash-stat-label">완료</div></div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="progress-text" id="progress-text">진행률 0%</div>
+
+      <div style="margin-top: 16px; display: flex; justify-content: space-between; align-items: center;">
+        <div class="filter-row" id="filter-row">
+          <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">전체</button>
+          <button class="filter-btn" data-filter="wait" onclick="setFilter('wait')">대기</button>
+          <button class="filter-btn" data-filter="progress" onclick="setFilter('progress')">진행중</button>
+          <button class="filter-btn" data-filter="review" onclick="setFilter('review')">검수</button>
+          <button class="filter-btn" data-filter="done" onclick="setFilter('done')">완료</button>
+        </div>
+        <button class="btn-reset" onclick="resetAll()">초기화</button>
+      </div>
+    </div>
+
+    <!-- 팀원 관리 -->
+    <div class="team-section" id="team-section">
+      <div class="team-title">👥 팀원 관리</div>
+      <div class="team-input-row">
+        <input type="text" id="member-input" placeholder="팀원 이름 입력" onkeypress="if(event.key==='Enter')addMember()">
+        <button onclick="addMember()">추가</button>
+      </div>
+      <div class="team-list" id="team-list"></div>
+    </div>
+
+    <!-- ==================== 디자인 ==================== -->
+    <div class="section-title" id="design">디자인</div>
+
+    <!-- 1 -->
+    <div class="card" id="d1" data-item="d1">
+      <div class="card-top">
+        <div class="card-header">
+          <div class="card-number">1</div>
+          <div class="card-title">옵션 상품 좀 더 비중있게</div>
+        </div>
+        <div class="card-top-right">
+          <span class="status-badge s-wait" data-status-badge="d1">대기</span>
+          <button class="btn-preview" onclick="openPages([1])">이미지 확인</button>
+        </div>
+      </div>
+      <div class="card-desc">상품 상세페이지에서 옵션 상품(추가구매)이 더 눈에 잘 띄도록 디자인 개선</div>
+      <div class="example">
+        <div class="example-label">예) 컬투플라워</div>
+        <div class="example-note">옵션상품 추가구매 영역이 이미지와 가격 포함하여 눈에 잘 보이게 구성</div>
+        <a href="https://www.cultwo-flower.com/shop/shopdetail.html?branduid=44772&xcode=013" target="_blank">cultwo-flower.com - 상품 상세</a>
+      </div>
+      <div class="example">
+        <div class="example-label">예) 센스맘</div>
+        <div class="example-note">상품 상세 하단에 추가구매 상품을 크게 노출</div>
+        <a href="https://www.sensemom.com/product/detail.html?product_no=111&cate_no=1&display_group=7" target="_blank">sensemom.com - 상품 상세</a>
+      </div>
+      <div class="pm-section">
+        <div class="pm-row">
+          <div class="pm-field"><label>상태</label><select data-pm="status" data-id="d1" onchange="saveField(this)"><option value="wait">대기</option><option value="progress">진행중</option><option value="review">검수</option><option value="done">완료</option></select></div>
+          <div class="pm-field"><label>우선순위</label><select data-pm="priority" data-id="d1" onchange="saveField(this)"><option value="">-</option><option value="high">높음</option><option value="mid">중간</option><option value="low">낮음</option></select></div>
+          <div class="pm-field"><label>담당자</label><select data-pm="assignee" data-id="d1" onchange="saveField(this)"><option value="">미배정</option></select></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field"><label>시작일</label><input type="date" data-pm="startDate" data-id="d1" onchange="saveField(this)"></div>
+          <div class="pm-field"><label>마감일</label><input type="date" data-pm="dueDate" data-id="d1" onchange="saveField(this)"><div class="dday" data-dday="d1"></div></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field pm-memo"><label>메모</label><textarea data-pm="memo" data-id="d1" onchange="saveField(this)" placeholder="개발 관련 메모, 코멘트..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="card" id="d2" data-item="d2">
+      <div class="card-top">
+        <div class="card-header">
+          <div class="card-number">2</div>
+          <div class="card-title">'과일 선물세트' 메뉴 아이콘, 컬러 등으로 눈에 띄게 디자인해서 개설</div>
+        </div>
+        <div class="card-top-right">
+          <span class="status-badge s-wait" data-status-badge="d2">대기</span>
+          <button class="btn-preview" onclick="openPages([2])">이미지 확인</button>
+        </div>
+      </div>
+      <div class="card-desc">메뉴 네비게이션에서 '과일 선물세트' 카테고리를 아이콘/컬러로 강조하여 별도 개설</div>
+      <div class="example">
+        <div class="example-label">예) 센스맘</div>
+        <div class="example-note">상단 메뉴에 아이콘이 들어간 강조 메뉴</div>
+        <a href="https://sensemom.com/" target="_blank">sensemom.com</a>
+      </div>
+      <div class="example">
+        <div class="example-label">예) 나무뜰</div>
+        <div class="example-note">중간에 과일상자 설명 들어간 디자인 추가</div>
+        <a href="https://namuddl.co.kr/" target="_blank">namuddl.co.kr</a>
+      </div>
+      <div class="pm-section">
+        <div class="pm-row">
+          <div class="pm-field"><label>상태</label><select data-pm="status" data-id="d2" onchange="saveField(this)"><option value="wait">대기</option><option value="progress">진행중</option><option value="review">검수</option><option value="done">완료</option></select></div>
+          <div class="pm-field"><label>우선순위</label><select data-pm="priority" data-id="d2" onchange="saveField(this)"><option value="">-</option><option value="high">높음</option><option value="mid">중간</option><option value="low">낮음</option></select></div>
+          <div class="pm-field"><label>담당자</label><select data-pm="assignee" data-id="d2" onchange="saveField(this)"><option value="">미배정</option></select></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field"><label>시작일</label><input type="date" data-pm="startDate" data-id="d2" onchange="saveField(this)"></div>
+          <div class="pm-field"><label>마감일</label><input type="date" data-pm="dueDate" data-id="d2" onchange="saveField(this)"><div class="dday" data-dday="d2"></div></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field pm-memo"><label>메모</label><textarea data-pm="memo" data-id="d2" onchange="saveField(this)" placeholder="개발 관련 메모, 코멘트..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="card" id="d3" data-item="d3">
+      <div class="card-top">
+        <div class="card-header">
+          <div class="card-number">3</div>
+          <div class="card-title">이벤트 페이지 개설 가능하게</div>
+        </div>
+        <div class="card-top-right">
+          <span class="status-badge s-wait" data-status-badge="d3">대기</span>
+          <button class="btn-preview" onclick="openPages([3])">이미지 확인</button>
+        </div>
+      </div>
+      <div class="card-desc">기획전/이벤트 페이지를 자유롭게 개설할 수 있는 구조. 이벤트 페이지 내 글 작성 기능도 참고.</div>
+      <div class="example">
+        <div class="example-label">예) 코지네스트</div>
+        <div class="example-note">기획전 페이지에 다양한 이벤트 배너 노출</div>
+        <a href="https://www.cozynest.co.kr/product/eventlist.html" target="_blank">cozynest.co.kr - 기획전</a>
+      </div>
+      <div class="example">
+        <div class="example-label">예) 헬렌스타인</div>
+        <div class="example-note">이벤트 페이지 내 글 작성 기능 (게시판 형태) + Special Promotion</div>
+        <a href="https://www.hellenstein.co.kr/board/free/list.html?board_no=1002" target="_blank">hellenstein.co.kr - 이벤트 게시판</a>
+      </div>
+      <div class="pm-section">
+        <div class="pm-row">
+          <div class="pm-field"><label>상태</label><select data-pm="status" data-id="d3" onchange="saveField(this)"><option value="wait">대기</option><option value="progress">진행중</option><option value="review">검수</option><option value="done">완료</option></select></div>
+          <div class="pm-field"><label>우선순위</label><select data-pm="priority" data-id="d3" onchange="saveField(this)"><option value="">-</option><option value="high">높음</option><option value="mid">중간</option><option value="low">낮음</option></select></div>
+          <div class="pm-field"><label>담당자</label><select data-pm="assignee" data-id="d3" onchange="saveField(this)"><option value="">미배정</option></select></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field"><label>시작일</label><input type="date" data-pm="startDate" data-id="d3" onchange="saveField(this)"></div>
+          <div class="pm-field"><label>마감일</label><input type="date" data-pm="dueDate" data-id="d3" onchange="saveField(this)"><div class="dday" data-dday="d3"></div></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field pm-memo"><label>메모</label><textarea data-pm="memo" data-id="d3" onchange="saveField(this)" placeholder="개발 관련 메모, 코멘트..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="card" id="d4" data-item="d4">
+      <div class="card-top">
+        <div class="card-header">
+          <div class="card-number">4</div>
+          <div class="card-title">전국배송, 서울 및 광역시 배송가능 뱃지 추가</div>
+        </div>
+        <div class="card-top-right">
+          <span class="status-badge s-wait" data-status-badge="d4">대기</span>
+          <button class="btn-preview" onclick="openPages([4])">이미지 확인</button>
+        </div>
+      </div>
+      <div class="card-desc">상품 목록에서 '전국배송', '서울배송' 등 배송 가능 지역을 뱃지로 표시</div>
+      <div class="example">
+        <div class="example-label">예) 꽃집청년들</div>
+        <div class="example-note">상품 카드에 '전국배송', '서울/수도권' 뱃지 표시</div>
+        <a href="https://f-mans.com/goods/catalog_list?code=0001" target="_blank">f-mans.com - 상품목록</a>
+      </div>
+      <div class="example">
+        <div class="example-label">예) 컬투플라워</div>
+        <div class="example-note">메인 상품 슬라이더에 배송 뱃지 포함</div>
+        <a href="https://www.cultwo-flower.com/index.html" target="_blank">cultwo-flower.com</a>
+      </div>
+      <div class="pm-section">
+        <div class="pm-row">
+          <div class="pm-field"><label>상태</label><select data-pm="status" data-id="d4" onchange="saveField(this)"><option value="wait">대기</option><option value="progress">진행중</option><option value="review">검수</option><option value="done">완료</option></select></div>
+          <div class="pm-field"><label>우선순위</label><select data-pm="priority" data-id="d4" onchange="saveField(this)"><option value="">-</option><option value="high">높음</option><option value="mid">중간</option><option value="low">낮음</option></select></div>
+          <div class="pm-field"><label>담당자</label><select data-pm="assignee" data-id="d4" onchange="saveField(this)"><option value="">미배정</option></select></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field"><label>시작일</label><input type="date" data-pm="startDate" data-id="d4" onchange="saveField(this)"></div>
+          <div class="pm-field"><label>마감일</label><input type="date" data-pm="dueDate" data-id="d4" onchange="saveField(this)"><div class="dday" data-dday="d4"></div></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field pm-memo"><label>메모</label><textarea data-pm="memo" data-id="d4" onchange="saveField(this)" placeholder="개발 관련 메모, 코멘트..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="card" id="d5" data-item="d5">
+      <div class="card-top">
+        <div class="card-header">
+          <div class="card-number">5</div>
+          <div class="card-title">상단 띠 배너</div>
+        </div>
+        <div class="card-top-right">
+          <span class="status-badge s-wait" data-status-badge="d5">대기</span>
+          <button class="btn-preview" onclick="openPages([5])">이미지 확인</button>
+        </div>
+      </div>
+      <div class="card-desc">사이트 최상단에 프로모션/안내용 띠 배너 추가</div>
+      <div class="example">
+        <div class="example-label">예) 보웰</div>
+        <div class="example-note">상단에 등급 혜택 안내 띠 배너</div>
+        <a href="https://www.bowell.co.kr/" target="_blank">bowell.co.kr</a>
+      </div>
+      <div class="example">
+        <div class="example-label">예) 센스맘</div>
+        <div class="example-note">노란색 띠 배너로 추가 할인/쿠폰 안내</div>
+        <a href="https://www.sensemom.com/" target="_blank">sensemom.com</a>
+      </div>
+      <div class="pm-section">
+        <div class="pm-row">
+          <div class="pm-field"><label>상태</label><select data-pm="status" data-id="d5" onchange="saveField(this)"><option value="wait">대기</option><option value="progress">진행중</option><option value="review">검수</option><option value="done">완료</option></select></div>
+          <div class="pm-field"><label>우선순위</label><select data-pm="priority" data-id="d5" onchange="saveField(this)"><option value="">-</option><option value="high">높음</option><option value="mid">중간</option><option value="low">낮음</option></select></div>
+          <div class="pm-field"><label>담당자</label><select data-pm="assignee" data-id="d5" onchange="saveField(this)"><option value="">미배정</option></select></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field"><label>시작일</label><input type="date" data-pm="startDate" data-id="d5" onchange="saveField(this)"></div>
+          <div class="pm-field"><label>마감일</label><input type="date" data-pm="dueDate" data-id="d5" onchange="saveField(this)"><div class="dday" data-dday="d5"></div></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field pm-memo"><label>메모</label><textarea data-pm="memo" data-id="d5" onchange="saveField(this)" placeholder="개발 관련 메모, 코멘트..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="card" id="d6" data-item="d6">
+      <div class="card-top">
+        <div class="card-header">
+          <div class="card-number">6</div>
+          <div class="card-title">전화번호 gif 등 움직이는 아이콘</div>
+        </div>
+        <div class="card-top-right">
+          <span class="status-badge s-wait" data-status-badge="d6">대기</span>
+          <button class="btn-preview" onclick="openPages([6])">이미지 확인</button>
+        </div>
+      </div>
+      <div class="card-desc">전화번호 아이콘, 꽃잎 내리는 효과, 움직이는 메뉴 등 인터랙티브 요소 추가</div>
+      <div class="example">
+        <div class="example-label">예) 마이하우스</div>
+        <div class="example-note">상단 GIF 배너, 움직이는 프로모션 아이콘</div>
+        <a href="https://www.myhouse.co.kr/" target="_blank">myhouse.co.kr</a>
+      </div>
+      <div class="example">
+        <div class="example-label">예) 이블랑</div>
+        <div class="example-note">우측 하단 상담 아이콘 애니메이션</div>
+        <a href="https://www.eblank.co.kr/" target="_blank">eblank.co.kr</a>
+      </div>
+      <div class="example">
+        <div class="example-label">예) 레이디가구</div>
+        <div class="example-note">상단 띠 배너 애니메이션</div>
+        <a href="https://www.lady.co.kr/main/index.php" target="_blank">lady.co.kr</a>
+      </div>
+      <div class="example">
+        <div class="example-label">예) 센스맘</div>
+        <div class="example-note">꽃잎 내리는 효과 / 움직이는 메뉴 아이콘</div>
+        <a href="https://www.sensemom.com/" target="_blank">sensemom.com</a>
+      </div>
+      <div class="pm-section">
+        <div class="pm-row">
+          <div class="pm-field"><label>상태</label><select data-pm="status" data-id="d6" onchange="saveField(this)"><option value="wait">대기</option><option value="progress">진행중</option><option value="review">검수</option><option value="done">완료</option></select></div>
+          <div class="pm-field"><label>우선순위</label><select data-pm="priority" data-id="d6" onchange="saveField(this)"><option value="">-</option><option value="high">높음</option><option value="mid">중간</option><option value="low">낮음</option></select></div>
+          <div class="pm-field"><label>담당자</label><select data-pm="assignee" data-id="d6" onchange="saveField(this)"><option value="">미배정</option></select></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field"><label>시작일</label><input type="date" data-pm="startDate" data-id="d6" onchange="saveField(this)"></div>
+          <div class="pm-field"><label>마감일</label><input type="date" data-pm="dueDate" data-id="d6" onchange="saveField(this)"><div class="dday" data-dday="d6"></div></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field pm-memo"><label>메모</label><textarea data-pm="memo" data-id="d6" onchange="saveField(this)" placeholder="개발 관련 메모, 코멘트..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div class="card" id="d7" data-item="d7">
+      <div class="card-top">
+        <div class="card-header">
+          <div class="card-number">7</div>
+          <div class="card-title">팝업창 디자인 변화</div>
+        </div>
+        <div class="card-top-right">
+          <span class="status-badge s-wait" data-status-badge="d7">대기</span>
+          <button class="btn-preview" onclick="openPages([7])">이미지 확인</button>
+        </div>
+      </div>
+      <div class="card-desc">메인 팝업창을 더 시각적으로 매력적인 디자인으로 변경</div>
+      <div class="example">
+        <div class="example-label">예) 래핑찰리</div>
+        <div class="example-note">이벤트 팝업 - 컬러풀한 프로모션 디자인, 일주일간 열지 않기 옵션</div>
+        <a href="https://www.laughingcharlie.kr/" target="_blank">laughingcharlie.kr</a>
+      </div>
+      <div class="example">
+        <div class="example-label">예) 레이디가구</div>
+        <div class="example-note">메인 팝업 + 우측 하단 회원가입 유도 팝업</div>
+        <a href="https://www.lady.co.kr/main/index.php" target="_blank">lady.co.kr</a>
+      </div>
+      <div class="pm-section">
+        <div class="pm-row">
+          <div class="pm-field"><label>상태</label><select data-pm="status" data-id="d7" onchange="saveField(this)"><option value="wait">대기</option><option value="progress">진행중</option><option value="review">검수</option><option value="done">완료</option></select></div>
+          <div class="pm-field"><label>우선순위</label><select data-pm="priority" data-id="d7" onchange="saveField(this)"><option value="">-</option><option value="high">높음</option><option value="mid">중간</option><option value="low">낮음</option></select></div>
+          <div class="pm-field"><label>담당자</label><select data-pm="assignee" data-id="d7" onchange="saveField(this)"><option value="">미배정</option></select></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field"><label>시작일</label><input type="date" data-pm="startDate" data-id="d7" onchange="saveField(this)"></div>
+          <div class="pm-field"><label>마감일</label><input type="date" data-pm="dueDate" data-id="d7" onchange="saveField(this)"><div class="dday" data-dday="d7"></div></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field pm-memo"><label>메모</label><textarea data-pm="memo" data-id="d7" onchange="saveField(this)" placeholder="개발 관련 메모, 코멘트..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div class="card" id="d8" data-item="d8">
+      <div class="card-top">
+        <div class="card-header">
+          <div class="card-number">8</div>
+          <div class="card-title">주문창 UI 개선</div>
+        </div>
+        <div class="card-top-right">
+          <span class="status-badge s-wait" data-status-badge="d8">대기</span>
+          <button class="btn-preview" onclick="openPages([8, 9])">이미지 확인 (2p)</button>
+        </div>
+      </div>
+      <div class="card-desc">주문서 작성 페이지의 전체적인 UI를 개선. 날짜 선택, 리본 출력 예시, 할인코드 입력 등 포함.</div>
+      <div class="example">
+        <div class="example-label">예) 컬투플라워</div>
+        <div class="example-note">전체적으로 큼직하게 - 주문 정보, 배송 정보, 결제 영역 등</div>
+        <a href="https://www.cultwo-flower.com/index.html" target="_blank">cultwo-flower.com - 주문창</a>
+      </div>
+      <div class="example">
+        <div class="example-label">예) 꽃집청년들</div>
+        <div class="example-note">날짜지정 크게, 리본출력 예시 팝업, 할인코드 입력란</div>
+        <a href="https://f-mans.com/" target="_blank">f-mans.com - 주문창</a>
+      </div>
+      <div class="pm-section">
+        <div class="pm-row">
+          <div class="pm-field"><label>상태</label><select data-pm="status" data-id="d8" onchange="saveField(this)"><option value="wait">대기</option><option value="progress">진행중</option><option value="review">검수</option><option value="done">완료</option></select></div>
+          <div class="pm-field"><label>우선순위</label><select data-pm="priority" data-id="d8" onchange="saveField(this)"><option value="">-</option><option value="high">높음</option><option value="mid">중간</option><option value="low">낮음</option></select></div>
+          <div class="pm-field"><label>담당자</label><select data-pm="assignee" data-id="d8" onchange="saveField(this)"><option value="">미배정</option></select></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field"><label>시작일</label><input type="date" data-pm="startDate" data-id="d8" onchange="saveField(this)"></div>
+          <div class="pm-field"><label>마감일</label><input type="date" data-pm="dueDate" data-id="d8" onchange="saveField(this)"><div class="dday" data-dday="d8"></div></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field pm-memo"><label>메모</label><textarea data-pm="memo" data-id="d8" onchange="saveField(this)" placeholder="개발 관련 메모, 코멘트..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9 -->
+    <div class="card" id="d9" data-item="d9">
+      <div class="card-top">
+        <div class="card-header">
+          <div class="card-number">9</div>
+          <div class="card-title">동영상 배너 또는 유튜브 바로가기</div>
+        </div>
+        <div class="card-top-right">
+          <span class="status-badge s-wait" data-status-badge="d9">대기</span>
+          <button class="btn-preview" onclick="openPages([10, 11, 12])">이미지 확인 (3p)</button>
+        </div>
+      </div>
+      <div class="card-desc">메인 페이지에 동영상 배너 또는 유튜브 숏츠/영상 섹션 추가</div>
+      <div class="example">
+        <div class="example-label">예) 센스맘</div>
+        <div class="example-note">동영상 배너 - 메인 히어로 영역에 동영상 삽입</div>
+        <a href="https://www.sensemom.com/" target="_blank">sensemom.com</a>
+      </div>
+      <div class="example">
+        <div class="example-label">예) 헬렌스타인</div>
+        <div class="example-note">메인 배너에 동영상 콘텐츠</div>
+        <a href="https://www.hellenstein.co.kr/" target="_blank">hellenstein.co.kr</a>
+      </div>
+      <div class="example">
+        <div class="example-label">예) 플로라침구</div>
+        <div class="example-note">동영상 슬라이더 배너</div>
+        <a href="https://www.flora.co.kr/" target="_blank">flora.co.kr</a>
+      </div>
+      <div class="example">
+        <div class="example-label">예) 오투가구</div>
+        <div class="example-note">SHORTS 영상 섹션 + 유튜브 CONCEPT TV 임베드</div>
+        <a href="https://www.otwo.co.kr/" target="_blank">otwo.co.kr</a>
+      </div>
+      <div class="example">
+        <div class="example-label">예) 나무뜰</div>
+        <a href="https://namuddl.co.kr/" target="_blank">namuddl.co.kr</a>
+      </div>
+      <div class="pm-section">
+        <div class="pm-row">
+          <div class="pm-field"><label>상태</label><select data-pm="status" data-id="d9" onchange="saveField(this)"><option value="wait">대기</option><option value="progress">진행중</option><option value="review">검수</option><option value="done">완료</option></select></div>
+          <div class="pm-field"><label>우선순위</label><select data-pm="priority" data-id="d9" onchange="saveField(this)"><option value="">-</option><option value="high">높음</option><option value="mid">중간</option><option value="low">낮음</option></select></div>
+          <div class="pm-field"><label>담당자</label><select data-pm="assignee" data-id="d9" onchange="saveField(this)"><option value="">미배정</option></select></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field"><label>시작일</label><input type="date" data-pm="startDate" data-id="d9" onchange="saveField(this)"></div>
+          <div class="pm-field"><label>마감일</label><input type="date" data-pm="dueDate" data-id="d9" onchange="saveField(this)"><div class="dday" data-dday="d9"></div></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field pm-memo"><label>메모</label><textarea data-pm="memo" data-id="d9" onchange="saveField(this)" placeholder="개발 관련 메모, 코멘트..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 기능 ==================== -->
+    <div class="section-title" id="function">기능</div>
+
+    <div class="func-card" id="f1" data-item="f1">
+      <div class="func-top">
+        <div class="func-header">
+          <div class="func-number">1</div>
+          <div class="func-content">
+            <h3>'꽃 화분' 메뉴 추가 / '탁상용 화분' 메뉴 따로 빼기</h3>
+            <p>카테고리 메뉴에 '꽃 화분' 항목 신규 추가, '탁상용 화분'은 별도 메뉴로 분리</p>
+          </div>
+        </div>
+        <div class="card-top-right">
+          <span class="status-badge s-wait" data-status-badge="f1">대기</span>
+          <button class="btn-preview" onclick="openPages([13])">이미지 확인</button>
+        </div>
+      </div>
+      <div class="pm-section" style="margin-top:16px">
+        <div class="pm-row">
+          <div class="pm-field"><label>상태</label><select data-pm="status" data-id="f1" onchange="saveField(this)"><option value="wait">대기</option><option value="progress">진행중</option><option value="review">검수</option><option value="done">완료</option></select></div>
+          <div class="pm-field"><label>우선순위</label><select data-pm="priority" data-id="f1" onchange="saveField(this)"><option value="">-</option><option value="high">높음</option><option value="mid">중간</option><option value="low">낮음</option></select></div>
+          <div class="pm-field"><label>담당자</label><select data-pm="assignee" data-id="f1" onchange="saveField(this)"><option value="">미배정</option></select></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field"><label>시작일</label><input type="date" data-pm="startDate" data-id="f1" onchange="saveField(this)"></div>
+          <div class="pm-field"><label>마감일</label><input type="date" data-pm="dueDate" data-id="f1" onchange="saveField(this)"><div class="dday" data-dday="f1"></div></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field pm-memo"><label>메모</label><textarea data-pm="memo" data-id="f1" onchange="saveField(this)" placeholder="개발 관련 메모, 코멘트..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="func-card" id="f2" data-item="f2">
+      <div class="func-top">
+        <div class="func-header">
+          <div class="func-number">2</div>
+          <div class="func-content">
+            <h3>리뷰 쓰면 포인트 자동 적립</h3>
+            <p>상품 리뷰 작성 시 포인트가 자동으로 적립되는 기능 구현</p>
+          </div>
+        </div>
+        <div class="card-top-right">
+          <span class="status-badge s-wait" data-status-badge="f2">대기</span>
+        </div>
+      </div>
+      <div class="pm-section" style="margin-top:16px">
+        <div class="pm-row">
+          <div class="pm-field"><label>상태</label><select data-pm="status" data-id="f2" onchange="saveField(this)"><option value="wait">대기</option><option value="progress">진행중</option><option value="review">검수</option><option value="done">완료</option></select></div>
+          <div class="pm-field"><label>우선순위</label><select data-pm="priority" data-id="f2" onchange="saveField(this)"><option value="">-</option><option value="high">높음</option><option value="mid">중간</option><option value="low">낮음</option></select></div>
+          <div class="pm-field"><label>담당자</label><select data-pm="assignee" data-id="f2" onchange="saveField(this)"><option value="">미배정</option></select></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field"><label>시작일</label><input type="date" data-pm="startDate" data-id="f2" onchange="saveField(this)"></div>
+          <div class="pm-field"><label>마감일</label><input type="date" data-pm="dueDate" data-id="f2" onchange="saveField(this)"><div class="dday" data-dday="f2"></div></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field pm-memo"><label>메모</label><textarea data-pm="memo" data-id="f2" onchange="saveField(this)" placeholder="개발 관련 메모, 코멘트..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="func-card" id="f3" data-item="f3">
+      <div class="func-top">
+        <div class="func-header">
+          <div class="func-number">3</div>
+          <div class="func-content">
+            <h3>주문시 할인코드 입력 칸</h3>
+            <p>주문서에 할인코드(쿠폰코드) 입력란 추가</p>
+          </div>
+        </div>
+        <div class="card-top-right">
+          <span class="status-badge s-wait" data-status-badge="f3">대기</span>
+          <button class="btn-preview" onclick="openPages([13])">이미지 확인</button>
+        </div>
+      </div>
+      <div class="pm-section" style="margin-top:16px">
+        <div class="pm-row">
+          <div class="pm-field"><label>상태</label><select data-pm="status" data-id="f3" onchange="saveField(this)"><option value="wait">대기</option><option value="progress">진행중</option><option value="review">검수</option><option value="done">완료</option></select></div>
+          <div class="pm-field"><label>우선순위</label><select data-pm="priority" data-id="f3" onchange="saveField(this)"><option value="">-</option><option value="high">높음</option><option value="mid">중간</option><option value="low">낮음</option></select></div>
+          <div class="pm-field"><label>담당자</label><select data-pm="assignee" data-id="f3" onchange="saveField(this)"><option value="">미배정</option></select></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field"><label>시작일</label><input type="date" data-pm="startDate" data-id="f3" onchange="saveField(this)"></div>
+          <div class="pm-field"><label>마감일</label><input type="date" data-pm="dueDate" data-id="f3" onchange="saveField(this)"><div class="dday" data-dday="f3"></div></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field pm-memo"><label>메모</label><textarea data-pm="memo" data-id="f3" onchange="saveField(this)" placeholder="개발 관련 메모, 코멘트..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="func-card" id="f4" data-item="f4">
+      <div class="func-top">
+        <div class="func-header">
+          <div class="func-number">4</div>
+          <div class="func-content">
+            <h3>본사에서 상품 업데이트 시 전체 업데이트 적용</h3>
+            <p>본사에서 상품 정보를 수정하면 모든 가맹점/하위 사이트에 자동으로 반영되는 동기화 기능</p>
+          </div>
+        </div>
+        <div class="card-top-right">
+          <span class="status-badge s-wait" data-status-badge="f4">대기</span>
+        </div>
+      </div>
+      <div class="pm-section" style="margin-top:16px">
+        <div class="pm-row">
+          <div class="pm-field"><label>상태</label><select data-pm="status" data-id="f4" onchange="saveField(this)"><option value="wait">대기</option><option value="progress">진행중</option><option value="review">검수</option><option value="done">완료</option></select></div>
+          <div class="pm-field"><label>우선순위</label><select data-pm="priority" data-id="f4" onchange="saveField(this)"><option value="">-</option><option value="high">높음</option><option value="mid">중간</option><option value="low">낮음</option></select></div>
+          <div class="pm-field"><label>담당자</label><select data-pm="assignee" data-id="f4" onchange="saveField(this)"><option value="">미배정</option></select></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field"><label>시작일</label><input type="date" data-pm="startDate" data-id="f4" onchange="saveField(this)"></div>
+          <div class="pm-field"><label>마감일</label><input type="date" data-pm="dueDate" data-id="f4" onchange="saveField(this)"><div class="dday" data-dday="f4"></div></div>
+        </div>
+        <div class="pm-row">
+          <div class="pm-field pm-memo"><label>메모</label><textarea data-pm="memo" data-id="f4" onchange="saveField(this)" placeholder="개발 관련 메모, 코멘트..."></textarea></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-panel">
+      <div class="lightbox-topbar">
+        <div class="lightbox-pages" id="lightbox-pages"></div>
+        <div class="lightbox-topbar-btns">
+          <button class="lightbox-nav lightbox-prev" onclick="navPage(-1)">&#8249;</button>
+          <button class="lightbox-nav lightbox-next" onclick="navPage(1)">&#8250;</button>
+          <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+        </div>
+      </div>
+      <div class="lightbox-img-wrap" id="lightbox-wrap">
+        <img id="lightbox-img" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== 상수 =====
+    const STORAGE_KEY = 'kkottok_pm_data';
+    const TEAM_KEY = 'kkottok_team';
+    const ALL_IDS = ['d1','d2','d3','d4','d5','d6','d7','d8','d9','f1','f2','f3','f4'];
+    const STATUS_LABELS = { wait: '대기', progress: '진행중', review: '검수', done: '완료' };
+    const PRIORITY_LABELS = { high: '높음', mid: '중간', low: '낮음' };
+
+    // ===== 데이터 로드/저장 =====
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch(e) { return {}; }
+    }
+
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadTeam() {
+      try {
+        const raw = localStorage.getItem(TEAM_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch(e) { return []; }
+    }
+
+    function saveTeam(members) {
+      localStorage.setItem(TEAM_KEY, JSON.stringify(members));
+    }
+
+    // ===== 팀원 관리 =====
+    function renderTeam() {
+      const members = loadTeam();
+      const list = document.getElementById('team-list');
+      list.innerHTML = members.map((m, i) =>
+        '<span class="team-chip">' + m + '<button class="remove-member" onclick="removeMember(' + i + ')">&times;</button></span>'
+      ).join('');
+      // 모든 담당자 select 업데이트
+      document.querySelectorAll('select[data-pm="assignee"]').forEach(sel => {
+        const current = sel.value;
+        sel.innerHTML = '<option value="">미배정</option>' +
+          members.map(m => '<option value="' + m + '">' + m + '</option>').join('');
+        sel.value = current;
+      });
+    }
+
+    function addMember() {
+      const input = document.getElementById('member-input');
+      const name = input.value.trim();
+      if (!name) return;
+      const members = loadTeam();
+      if (members.includes(name)) { input.value = ''; return; }
+      members.push(name);
+      saveTeam(members);
+      input.value = '';
+      renderTeam();
+      restoreAll();
+    }
+
+    function removeMember(idx) {
+      const members = loadTeam();
+      members.splice(idx, 1);
+      saveTeam(members);
+      renderTeam();
+      restoreAll();
+    }
+
+    // ===== 필드 저장 =====
+    function saveField(el) {
+      const id = el.dataset.id;
+      const field = el.dataset.pm;
+      const value = el.value;
+      const data = loadData();
+      if (!data[id]) data[id] = {};
+      data[id][field] = value;
+      saveData(data);
+      updateUI(id);
+      updateDashboard();
+    }
+
+    // ===== UI 업데이트 =====
+    function updateUI(id) {
+      const data = loadData();
+      const item = data[id] || {};
+      const status = item.status || 'wait';
+
+      // 상태 뱃지 (카드 상단)
+      const badge = document.querySelector('[data-status-badge="' + id + '"]');
+      if (badge) {
+        badge.className = 'status-badge s-' + status;
+        badge.textContent = STATUS_LABELS[status];
+      }
+
+      // 카드 좌측 보더
+      const card = document.querySelector('[data-item="' + id + '"]');
+      if (card) {
+        card.classList.remove('status-progress', 'status-review', 'status-done');
+        if (status !== 'wait') card.classList.add('status-' + status);
+      }
+
+      // 사이드바 네비 뱃지
+      const navBadge = document.querySelector('.nav-status[data-nav="' + id + '"]');
+      if (navBadge) {
+        if (status === 'wait') {
+          navBadge.className = 'nav-status';
+          navBadge.textContent = '';
+        } else {
+          navBadge.className = 'nav-status s-' + status;
+          navBadge.textContent = STATUS_LABELS[status];
+        }
+      }
+
+      // D-day 계산
+      const ddayEl = document.querySelector('[data-dday="' + id + '"]');
+      if (ddayEl) {
+        const due = item.dueDate;
+        if (due && status !== 'done') {
+          const today = new Date(); today.setHours(0,0,0,0);
+          const dueDate = new Date(due + 'T00:00:00');
+          const diff = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+          if (diff < 0) {
+            ddayEl.className = 'dday overdue';
+            ddayEl.textContent = 'D+' + Math.abs(diff) + ' (기한 초과!)';
+          } else if (diff === 0) {
+            ddayEl.className = 'dday overdue';
+            ddayEl.textContent = 'D-Day (오늘 마감!)';
+          } else if (diff <= 3) {
+            ddayEl.className = 'dday soon';
+            ddayEl.textContent = 'D-' + diff + ' (임박)';
+          } else {
+            ddayEl.className = 'dday ok';
+            ddayEl.textContent = 'D-' + diff;
+          }
+        } else if (status === 'done') {
+          ddayEl.className = 'dday done-label';
+          ddayEl.textContent = '완료';
+        } else {
+          ddayEl.textContent = '';
+        }
+      }
+    }
+
+    // ===== 대시보드 =====
+    function updateDashboard() {
+      const data = loadData();
+      let counts = { wait: 0, progress: 0, review: 0, done: 0 };
+      ALL_IDS.forEach(id => {
+        const status = (data[id] && data[id].status) || 'wait';
+        counts[status]++;
+      });
+
+      document.getElementById('stat-total').textContent = ALL_IDS.length;
+      document.getElementById('stat-wait').textContent = counts.wait;
+      document.getElementById('stat-progress').textContent = counts.progress;
+      document.getElementById('stat-review').textContent = counts.review;
+      document.getElementById('stat-done').textContent = counts.done;
+
+      const pct = Math.round((counts.done / ALL_IDS.length) * 100);
+      document.getElementById('progress-fill').style.width = pct + '%';
+      document.getElementById('progress-text').textContent = '진행률 ' + pct + '% (' + counts.done + '/' + ALL_IDS.length + ' 완료)';
+    }
+
+    // ===== 필터 =====
+    let currentFilter = 'all';
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === f);
+      });
+      const data = loadData();
+      ALL_IDS.forEach(id => {
+        const card = document.querySelector('[data-item="' + id + '"]');
+        if (!card) return;
+        const status = (data[id] && data[id].status) || 'wait';
+        if (f === 'all' || status === f) {
+          card.classList.remove('hidden-card');
+        } else {
+          card.classList.add('hidden-card');
+        }
+      });
+    }
+
+    // ===== 데이터 복원 =====
+    function restoreAll() {
+      const data = loadData();
+      ALL_IDS.forEach(id => {
+        const item = data[id] || {};
+        // select, input 값 복원
+        document.querySelectorAll('[data-id="' + id + '"]').forEach(el => {
+          const field = el.dataset.pm;
+          if (item[field] !== undefined) {
+            el.value = item[field];
+          }
+        });
+        updateUI(id);
+      });
+      updateDashboard();
+    }
+
+    // ===== 초기화 =====
+    function resetAll() {
+      if (!confirm('모든 프로젝트 관리 데이터를 초기화하시겠습니까?\n(요청사항 내용은 그대로 유지됩니다)')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      // 모든 필드 초기화
+      document.querySelectorAll('[data-pm]').forEach(el => {
+        if (el.tagName === 'SELECT') el.selectedIndex = 0;
+        else if (el.tagName === 'TEXTAREA') el.value = '';
+        else el.value = '';
+      });
+      ALL_IDS.forEach(id => updateUI(id));
+      updateDashboard();
+      setFilter('all');
+    }
+
+    // ===== Lightbox =====
+    let currentPages = [];
+    let currentIdx = 0;
+
+    function pad(n) { return n.toString().padStart(2, '0'); }
+
+    function openPages(pages) {
+      currentPages = pages;
+      currentIdx = 0;
+      showPage();
+      document.getElementById('lightbox').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function showPage() {
+      const pg = currentPages[currentIdx];
+      document.getElementById('lightbox-img').src = 'images_hd/page-' + pad(pg) + '.png';
+      document.getElementById('lightbox-wrap').scrollTop = 0;
+      const info = currentPages.length > 1
+        ? (currentIdx + 1) + ' / ' + currentPages.length + ' 페이지'
+        : '원본 PDF ' + pg + '페이지';
+      document.getElementById('lightbox-pages').textContent = info;
+      document.querySelector('.lightbox-prev').style.display = currentPages.length > 1 ? 'flex' : 'none';
+      document.querySelector('.lightbox-next').style.display = currentPages.length > 1 ? 'flex' : 'none';
+    }
+
+    function navPage(dir) {
+      currentIdx = (currentIdx + dir + currentPages.length) % currentPages.length;
+      showPage();
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('lightbox').addEventListener('click', function(e) {
+      if (e.target === this) closeLightbox();
+    });
+    document.addEventListener('keydown', function(e) {
+      if (!document.getElementById('lightbox').classList.contains('active')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') navPage(-1);
+      if (e.key === 'ArrowRight') navPage(1);
+    });
+
+    // ===== Active nav on scroll =====
+    const sections = document.querySelectorAll('.card, .func-card');
+    const navLinks = document.querySelectorAll('.sidebar nav a');
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 120) current = s.id;
+      });
+      navLinks.forEach(a => {
+        a.classList.remove('active');
+        if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+      });
+    });
+
+    // ===== 초기 실행 =====
+    renderTeam();
+    restoreAll();
+  </script>
+</body>
+</html>
